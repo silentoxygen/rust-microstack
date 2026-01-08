@@ -1,0 +1,52 @@
+services:
+  db:
+    build:
+      context: .
+      dockerfile: apps/db/Dockerfile
+    environment:
+      - DB_API_KEY=${DB_API_KEY:-devkey}
+      - DB_LISTEN=0.0.0.0:9090
+      - DB_DATA_DIR=/home/app/data
+    volumes:
+      - dbdata:/home/app/data
+    networks:
+      - internal
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    environment:
+      - BACKEND_LISTEN=0.0.0.0:8081
+      - DB_URL=http://db:9090
+      - DB_API_KEY=${DB_API_KEY:-devkey}
+    depends_on:
+      - db
+    ports:
+      - "8081:8081"
+    networks:
+      - internal
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    environment:
+      - FRONTEND_LISTEN=0.0.0.0:8080
+      - BACKEND_URL=http://backend:8081
+    depends_on:
+      - backend
+    ports:
+      - "8080:8080"
+    networks:
+      - internal
+    restart: unless-stopped
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  dbdata:

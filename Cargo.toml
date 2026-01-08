@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = [
+  "apps/frontend",
+  "apps/backend",
+  "apps/db",
+]
